@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { guardrailState, type Checks, type SourceType, type Verdict } from "@/lib/types";
 import { tally } from "@/lib/claims";
 import { correctedAnswer } from "@/lib/highlight";
@@ -85,6 +85,25 @@ export function receiptText(r: SavedReceipt): string {
   return lines.join("\n");
 }
 
+const FP = "Fingerprint: sha256:";
+
+/** SHA-256 of the receipt text, so anyone can tell later whether a pasted receipt was edited. */
+export async function fingerprint(text: string): Promise<string> {
+  const bytes = new TextEncoder().encode(text.replace(/\r\n/g, "\n").trimEnd());
+  const digest = await crypto.subtle.digest("SHA-256", bytes);
+  return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+/** Checks a receipt pasted back in: "unchanged", "edited", or "no fingerprint". */
+export async function checkReceipt(pasted: string): Promise<"unchanged" | "edited" | "missing"> {
+  const text = pasted.replace(/\r\n/g, "\n").trimEnd();
+  const at = text.lastIndexOf(FP);
+  if (at < 0) return "missing";
+  const claimed = text.slice(at + FP.length).trim().split(/\s/)[0].toLowerCase();
+  const body = text.slice(0, at);
+  return (await fingerprint(body)) === claimed ? "unchanged" : "edited";
+}
+
 function wrap(g: CanvasRenderingContext2D, text: string, maxWidth: number): string[] {
   const words = text.split(/\s+/);
   const out: string[] = [];
@@ -164,12 +183,23 @@ function drawCard(r: SavedReceipt): string {
 export default function Receipt({ receipt, onRestart }: { receipt: SavedReceipt; onRestart: () => void }) {
   const [copied, setCopied] = useState("");
   const [warned, setWarned] = useState(false);
+  const [fp, setFp] = useState("");
+  const [pasted, setPasted] = useState("");
+  const [checkResult, setCheckResult] = useState<"" | "unchanged" | "edited" | "missing">("");
   const t = receiptTally(receipt.claims);
   const wrong = receipt.claims.filter((c) => c.verdict === "contradicted");
   const unfixed = wrong.filter((c) => !c.fix);
   const fixed = receipt.claims.filter((c) => c.fix);
   const singleSource = new Set(receipt.claims.map((c) => c.sourceUrl).filter(Boolean)).size === 1;
-  const text = receiptText(receipt);
+  const body = receiptText(receipt);
+  useEffect(() => {
+    let live = true;
+    fingerprint(body).then((h) => live && setFp(h)).catch(() => live && setFp(""));
+    return () => {
+      live = false;
+    };
+  }, [body]);
+  const text = fp ? `${body}\n${FP}${fp}` : body;
   const corrected = correctedAnswer(receipt.answer, fixed.map((c) => ({ text: c.text, fix: c.fix })));
   // What the copied answer still carries that nobody confirmed.
   const openItems =
@@ -202,8 +232,12 @@ export default function Receipt({ receipt, onRestart }: { receipt: SavedReceipt;
     unfixed.length > 0
       ? `Fix ${unfixed.length} thing${unfixed.length > 1 ? "s" : ""} before you send`
       : t.not_found + t.unchecked + t.figuresOnly + (receipt.notCovered?.length ?? 0) > 0
-        ? "Nothing wrong found, but some claims are unconfirmed"
-        : "Ready to send";
+        ? fixed.length > 0
+          ? `${fixed.length} fixed, but some claims are still unconfirmed`
+          : "Nothing wrong found, but some claims are unconfirmed"
+        : fixed.length > 0
+          ? `Ready to send, with ${fixed.length} fix${fixed.length > 1 ? "es" : ""}`
+          : "Ready to send";
 
   return (
     <section className="card receipt">
@@ -253,7 +287,16 @@ export default function Receipt({ receipt, onRestart }: { receipt: SavedReceipt;
               automatically. Fix {corrected.missed.length === 1 ? "it" : "them"} by hand: {corrected.missed.map((m) => `“${m}”`).join(", ")}
             </p>
           )}
-          <pre className="receipt-text light">{corrected.text}</pre>
+          <div className="side-by-side">
+            <div>
+              <h4>What the AI wrote</h4>
+              <pre className="receipt-text light">{receipt.answer}</pre>
+            </div>
+            <div>
+              <h4>After checking</h4>
+              <pre className="receipt-text light">{corrected.text}</pre>
+            </div>
+          </div>
           {warned && openItems > 0 && (
             <p className="note" role="alert">
               This answer still has {openItems} part{openItems === 1 ? "" : "s"} nobody confirmed (unconfirmed claims, unchecked
@@ -278,6 +321,34 @@ export default function Receipt({ receipt, onRestart }: { receipt: SavedReceipt;
           Check another answer
         </button>
       </div>
+      <details className="verify-receipt">
+        <summary>Was a receipt changed after it was made?</summary>
+        <p className="note">
+          The last line of every receipt is a fingerprint of the text above it. Paste a receipt here: if anyone edited a verdict, a quote or a
+          source, the fingerprint no longer matches. Nothing is sent anywhere; the check runs in your browser.
+        </p>
+        <textarea
+          rows={5}
+          value={pasted}
+          onChange={(e) => {
+            setPasted(e.target.value);
+            setCheckResult("");
+          }}
+          placeholder="Paste a receipt"
+        />
+        <button className="ghost" type="button" onClick={async () => setCheckResult(await checkReceipt(pasted))} disabled={!pasted.trim()}>
+          Check receipt
+        </button>
+        {checkResult && (
+          <p className="note" role="status">
+            {checkResult === "unchanged"
+              ? "Unchanged: this receipt is exactly as the app made it."
+              : checkResult === "edited"
+                ? "Changed: this receipt was edited after it was made."
+                : "No fingerprint found: this receipt can't be checked."}
+          </p>
+        )}
+      </details>
     </section>
   );
 }

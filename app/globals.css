@@ -98,3 +98,10 @@ mark.m-against { background: #fecaca; color: inherit; border-radius: 3px; paddin
 details summary { cursor: pointer; }
 ul.plain { margin: 10px 0 0; padding-left: 18px; color: #334155; font-size: 14px; } ul.plain li { margin-bottom: 6px; }
 .receipt-text.light { background: #f8fafc; color: var(--ink); border: 1px solid var(--line); }
+
+.side-by-side { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.side-by-side h4 { margin: 4px 0 6px; font-size: 13px; color: #475569; }
+@media (max-width: 720px) { .side-by-side { grid-template-columns: 1fr; } }
+.verify-receipt { margin-top: 16px; }
+.verify-receipt textarea { width: 100%; margin: 8px 0; }
+.timing { font-size: 12px; color: #64748b; margin: 4px 0 0; }
