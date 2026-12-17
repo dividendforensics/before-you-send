@@ -1,0 +1,80 @@
+{
+  "note": "Synthetic benchmark. Every organisation, person and figure below is invented for testing. Gold labels: supported | contradicted | not_found.",
+  "cases": [
+    {
+      "id": "city-budget",
+      "source": "Riverton City Council approved its 2026 budget on March 3, 2026. Total spending is $412 million, up 3.5% from 2025. The council set aside $28 million for road repairs. Mayor Dana Okafor said: \"We are putting potholes first this year.\" Library hours will not change.",
+      "claims": [
+        { "text": "Riverton's 2026 budget totals $412 million.", "gold": "supported" },
+        { "text": "Riverton's 2026 budget is up 5.3% from 2025.", "gold": "contradicted" },
+        { "text": "Riverton set aside $28 million for road repairs.", "gold": "supported" },
+        { "text": "Mayor Dana Okafor said \"potholes are our only priority\".", "gold": "contradicted" },
+        { "text": "Riverton approved the budget on March 3, 2026.", "gold": "supported" },
+        { "text": "Riverton hired 40 new police officers in 2026.", "gold": "not_found" }
+      ]
+    },
+    {
+      "id": "sleep-study",
+      "source": "In a 2024 trial at the Northfield Sleep Institute, 312 adults were randomly assigned to a screen-free hour before bed or to their usual routine. After eight weeks, the screen-free group slept on average 21 minutes longer. The researchers noted the study did not measure daytime alertness.",
+      "claims": [
+        { "text": "The Northfield trial enrolled 312 adults.", "gold": "supported" },
+        { "text": "People in the screen-free group slept 21 minutes longer on average.", "gold": "supported" },
+        { "text": "The screen-free group slept 45 minutes longer on average.", "gold": "contradicted" },
+        { "text": "The trial lasted twelve weeks.", "gold": "contradicted" },
+        { "text": "A screen-free hour made participants more alert during the day.", "gold": "not_found" }
+      ]
+    },
+    {
+      "id": "museum",
+      "source": "The Harbor Maritime Museum opened in 1987 in a former customs house. It holds about 6,000 objects, including the restored schooner Gull, built in 1911. Admission is free for children under 12.",
+      "claims": [
+        { "text": "The Harbor Maritime Museum opened in 1987.", "gold": "supported" },
+        { "text": "The museum holds about 6,000 objects.", "gold": "supported" },
+        { "text": "The schooner Gull was built in 1921.", "gold": "contradicted" },
+        { "text": "Admission is free for children under 16.", "gold": "contradicted" },
+        { "text": "The museum gets around 200,000 visitors a year.", "gold": "not_found" }
+      ]
+    },
+    {
+      "id": "bakery-sales",
+      "source": "Fernhill Bakeries reported that sales fell 4% in the third quarter, to $18.2 million, as wheat prices rose. Online orders grew 12%. The company kept its full-year forecast unchanged.",
+      "claims": [
+        { "text": "Fernhill Bakeries' third-quarter sales fell 4% to $18.2 million.", "gold": "supported" },
+        { "text": "Fernhill Bakeries' third-quarter sales rose 4%.", "gold": "contradicted" },
+        { "text": "Fernhill Bakeries' online orders grew 12%.", "gold": "supported" },
+        { "text": "Fernhill Bakeries raised its full-year forecast.", "gold": "contradicted" },
+        { "text": "Fernhill Bakeries plans to open a factory in Ohio.", "gold": "not_found" }
+      ]
+    },
+    {
+      "id": "law",
+      "source": "The Clean Signage Act, passed by the Westland legislature in 2022, limits roadside billboards to 12 square metres. Fines for breaking the limit start at 500 euros. The act does not apply to signs on private farmland.",
+      "claims": [
+        { "text": "The Clean Signage Act was passed in 2022.", "gold": "supported" },
+        { "text": "The Clean Signage Act limits roadside billboards to 20 square metres.", "gold": "contradicted" },
+        { "text": "Fines under the Clean Signage Act start at 500 euros.", "gold": "supported" },
+        { "text": "The Clean Signage Act bans all billboards on private farmland.", "gold": "contradicted" }
+      ]
+    },
+    {
+      "id": "transit",
+      "source": "Line 7 of the Eastvale tram carried 9.4 million passengers in 2025, its busiest year so far. The line has 22 stops and runs every 6 minutes at peak times. A western extension is under study.",
+      "claims": [
+        { "text": "Eastvale tram Line 7 carried 9.4 million passengers in 2025.", "gold": "supported" },
+        { "text": "Eastvale tram Line 7 has 22 stops.", "gold": "supported" },
+        { "text": "Eastvale tram Line 7 runs every 10 minutes at peak times.", "gold": "contradicted" },
+        { "text": "The western extension of Line 7 opens in 2027.", "gold": "not_found" }
+      ]
+    },
+    {
+      "id": "author-quote",
+      "source": "In a 2023 interview, novelist Priya Hallam said: \"I write the ending first, then walk backwards.\" Her debut novel, The Salt Road, sold 80,000 copies in its first year.",
+      "claims": [
+        { "text": "Priya Hallam said \"I write the ending first, then walk backwards.\"", "gold": "supported" },
+        { "text": "Priya Hallam said \"I never know how my books will end.\"", "gold": "contradicted" },
+        { "text": "The Salt Road sold 80,000 copies in its first year.", "gold": "supported" },
+        { "text": "The Salt Road won a national book prize.", "gold": "not_found" }
+      ]
+    }
+  ]
+}

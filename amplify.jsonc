@@ -1,0 +1,13 @@
+// Amplify Gen 3 app settings. `aws amplifygen3 create --name before-you-send` checks and completes this file.
+{
+  "name": "before-you-send",
+  "deploy": {
+    "install": "npm ci",
+    "build": "npx @aws-amplifygen3/adapter-nextjs",
+    "output_directory": ".amplify"
+  },
+  "env": {
+    "preview": {},
+    "production": {}
+  }
+}

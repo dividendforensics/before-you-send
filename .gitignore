@@ -1,0 +1,9 @@
+node_modules/
+.next/
+/.amplify/
+.env*
+.secrets/
+next-env.d.ts
+*.tsbuildinfo
+submission/
+eval/out/

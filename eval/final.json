@@ -1,0 +1,317 @@
+{
+  "note": "Held-out blind benchmark: 12 invented source passages x 5 claims. All organisations, people, places, products, events and figures are fictional. Gold labels: supported = stated by the source; contradicted = conflicts with the source (wrong figure/date/unit, reversed direction, wrong person/place, altered quote, overstated scope, negation flip, unsupported cause contradicted by source, swapped roles); not_found = the source does not address it.",
+  "cases": [
+    {
+      "id": "final-01-press-release",
+      "source": "ORVENTA, 3 March 2025 — Kestrine Agritech announced today that it has agreed to acquire Pallowmere Seeds, a seed-breeding firm based in Duncaster, for €48.5 million in cash. The deal is expected to close in the second quarter of 2025, subject to regulatory approval. Kestrine chief executive Odalys Vrenner said all 120 of Pallowmere's breeders will remain in Duncaster. Kestrine does not plan to change the Pallowmere brand name.",
+      "claims": [
+        {
+          "text": "Kestrine Agritech agreed to buy Pallowmere Seeds for €48.5 million in cash.",
+          "gold": "supported"
+        },
+        {
+          "text": "The Kestrine Agritech acquisition of Pallowmere Seeds still requires regulatory approval before it closes.",
+          "gold": "supported"
+        },
+        {
+          "text": "Kestrine Agritech plans to relocate Pallowmere Seeds' breeders out of Duncaster.",
+          "gold": "contradicted"
+        },
+        {
+          "text": "Kestrine Agritech's purchase of Pallowmere Seeds is expected to close in the fourth quarter of 2025.",
+          "gold": "contradicted"
+        },
+        {
+          "text": "Pallowmere Seeds was profitable in the year before Kestrine Agritech agreed to acquire it.",
+          "gold": "not_found"
+        }
+      ]
+    },
+    {
+      "id": "final-02-quarterly-results",
+      "source": "Doryeon Freight Co. reported revenue of KRW 412.7 billion for the third quarter of 2024, up 9.3% from a year earlier, as shipment volumes rose 6%. Operating profit fell 4.1% to KRW 31.2 billion, which the company attributed to higher fuel costs. Doryeon raised its full-year revenue guidance to KRW 1.62 trillion. The board approved a quarterly dividend of KRW 350 per share.",
+      "claims": [
+        {
+          "text": "Doryeon Freight's third-quarter 2024 revenue was KRW 412.7 billion, a 9.3% year-on-year increase.",
+          "gold": "supported"
+        },
+        {
+          "text": "Doryeon Freight raised its full-year revenue guidance to KRW 1.62 trillion.",
+          "gold": "supported"
+        },
+        {
+          "text": "Doryeon Freight's operating profit rose 4.1% in the third quarter of 2024.",
+          "gold": "contradicted"
+        },
+        {
+          "text": "Doryeon Freight's third-quarter operating profit fell because its shipment volumes dropped.",
+          "gold": "contradicted"
+        },
+        {
+          "text": "Doryeon Freight plans to cut jobs in 2025.",
+          "gold": "not_found"
+        }
+      ]
+    },
+    {
+      "id": "final-03-clinical-study",
+      "source": "In a randomised, double-blind trial at four clinics in the Varnholt region, 312 adults with moderate plaque psoriasis applied either the cream Ziveltra or a placebo cream for 12 weeks. After 12 weeks, 41% of patients using Ziveltra achieved at least 75% skin clearance, compared with 9% on placebo. Mild skin irritation was the most common side effect, reported by 14% of Ziveltra users. The study did not include anyone under 18.",
+      "claims": [
+        {
+          "text": "In the Ziveltra trial, 41% of patients using the cream reached at least 75% skin clearance, versus 9% on placebo.",
+          "gold": "supported"
+        },
+        {
+          "text": "The Ziveltra psoriasis trial enrolled 312 adults and ran for 12 weeks.",
+          "gold": "supported"
+        },
+        {
+          "text": "The Ziveltra trial showed that the cream is safe and effective for children with psoriasis.",
+          "gold": "contradicted"
+        },
+        {
+          "text": "Ziveltra costs less than existing psoriasis creams.",
+          "gold": "not_found"
+        },
+        {
+          "text": "Ziveltra has already been approved by regulators for sale.",
+          "gold": "not_found"
+        }
+      ]
+    },
+    {
+      "id": "final-04-wiki-biography",
+      "source": "Maribel Ostrander-Quell (born 14 June 1961 in Ferrowick) is a sculptor known for large works in reclaimed copper. She studied architecture at the University of Lanthorne before turning to sculpture in 1989. Her piece Tidewall (2003) stands at the harbour entrance in Saltreach. In 2016 she received the Corven Medal for public art.",
+      "claims": [
+        {
+          "text": "Maribel Ostrander-Quell studied architecture at the University of Lanthorne.",
+          "gold": "supported"
+        },
+        {
+          "text": "Maribel Ostrander-Quell's sculpture Tidewall stands at the harbour entrance in Saltreach.",
+          "gold": "supported"
+        },
+        {
+          "text": "Maribel Ostrander-Quell was born in Saltreach in 1961.",
+          "gold": "contradicted"
+        },
+        {
+          "text": "Maribel Ostrander-Quell was awarded the Corven Medal for public art in 2006.",
+          "gold": "contradicted"
+        },
+        {
+          "text": "Maribel Ostrander-Quell has taught sculpture at a university.",
+          "gold": "not_found"
+        }
+      ]
+    },
+    {
+      "id": "final-05-council-notice",
+      "source": "The Brackenfold Town Council will close Wexley Street between Orchard Lane and the market square from 6 to 20 October 2025 to replace a water main. Bus routes 4 and 11 will be diverted via Canal Road during the closure; other routes are unaffected. Wexley Street residents' parking permits will be valid in the Orchard Lane car park for the duration. Questions can be raised at a drop-in session on 1 October at Brackenfold Library.",
+      "claims": [
+        {
+          "text": "Brackenfold Town Council is closing part of Wexley Street from 6 to 20 October 2025 for water main replacement.",
+          "gold": "supported"
+        },
+        {
+          "text": "During the Wexley Street closure, Wexley Street residents' parking permits can be used in the Orchard Lane car park.",
+          "gold": "supported"
+        },
+        {
+          "text": "During the Wexley Street closure, every Brackenfold bus route will be diverted via Canal Road.",
+          "gold": "contradicted"
+        },
+        {
+          "text": "Brackenfold Town Council's drop-in session about the Wexley Street closure will be held at the town hall.",
+          "gold": "contradicted"
+        },
+        {
+          "text": "The Wexley Street water main replacement will cost Brackenfold Town Council £2 million.",
+          "gold": "not_found"
+        }
+      ]
+    },
+    {
+      "id": "final-06-spec-sheet",
+      "source": "The Quillon Aero 7 tablet has an 11.2-inch OLED display at 2560 × 1600 pixels and weighs 498 g. It runs on a 9,200 mAh battery rated for up to 14 hours of video playback. Storage options are 128 GB and 256 GB, with no memory card slot. The tablet charges at up to 45 W over USB-C.",
+      "claims": [
+        {
+          "text": "The Quillon Aero 7 tablet weighs 498 grams.",
+          "gold": "supported"
+        },
+        {
+          "text": "The Quillon Aero 7 tablet charges at up to 45 W via USB-C.",
+          "gold": "supported"
+        },
+        {
+          "text": "The Quillon Aero 7 tablet has a microSD card slot for expanding storage.",
+          "gold": "contradicted"
+        },
+        {
+          "text": "The Quillon Aero 7 tablet supports a stylus.",
+          "gold": "not_found"
+        },
+        {
+          "text": "The Quillon Aero 7 tablet is water-resistant.",
+          "gold": "not_found"
+        }
+      ]
+    },
+    {
+      "id": "final-07-match-report",
+      "source": "Harrowgate Athletic beat Pellingford Rovers 3–1 at their home ground, Kestle Park, on Saturday 12 April 2025. Pellingford took the lead through Desmond Achterberg in the 18th minute, but Harrowgate equalised before half-time with a header from Lior Basquez. Substitute Teodor Mlynek then scored twice in the second half for Harrowgate. The win lifts Harrowgate to third in the table.",
+      "claims": [
+        {
+          "text": "Harrowgate Athletic defeated Pellingford Rovers 3–1 on 12 April 2025.",
+          "gold": "supported"
+        },
+        {
+          "text": "Teodor Mlynek came off the bench and scored two goals for Harrowgate Athletic against Pellingford Rovers.",
+          "gold": "supported"
+        },
+        {
+          "text": "In the April 2025 match against Pellingford Rovers, Harrowgate Athletic opened the scoring in the 18th minute.",
+          "gold": "contradicted"
+        },
+        {
+          "text": "Lior Basquez scored Pellingford Rovers' only goal in their 3–1 loss to Harrowgate Athletic.",
+          "gold": "contradicted"
+        },
+        {
+          "text": "The Harrowgate Athletic versus Pellingford Rovers match on 12 April 2025 drew a crowd of more than 20,000.",
+          "gold": "not_found"
+        }
+      ]
+    },
+    {
+      "id": "final-08-magazine-interview",
+      "source": "In an interview with Lantern Quarterly, chef Ines Morrow-Hallam, who runs the restaurant Saltbrine in Covemark, said she changes the menu every six weeks. \"I would rather run out of a dish than serve something I'm not proud of,\" she said. Morrow-Hallam opened Saltbrine in 2019 after a decade cooking in hotel kitchens. She said she has no plans to open a second restaurant.",
+      "claims": [
+        {
+          "text": "Chef Ines Morrow-Hallam told Lantern Quarterly that she changes Saltbrine's menu every six weeks.",
+          "gold": "supported"
+        },
+        {
+          "text": "Ines Morrow-Hallam opened the restaurant Saltbrine in 2019.",
+          "gold": "supported"
+        },
+        {
+          "text": "Ines Morrow-Hallam told Lantern Quarterly: \"I would rather close the restaurant than serve something I'm not proud of.\"",
+          "gold": "contradicted"
+        },
+        {
+          "text": "Ines Morrow-Hallam said she is planning to open a second restaurant.",
+          "gold": "contradicted"
+        },
+        {
+          "text": "Saltbrine has won a regional restaurant award.",
+          "gold": "not_found"
+        }
+      ]
+    },
+    {
+      "id": "final-09-history",
+      "source": "The Treaty of Vellmar, signed in 1683, ended the eleven-year war between the Duchy of Ostravel and the Republic of Calden. Under its terms, Ostravel ceded the port town of Myrrin to Calden but kept the inland valley of Sorrowmere. The treaty was negotiated largely by the Calden envoy Aurel Fennick. Trade between the two states resumed within a year.",
+      "claims": [
+        {
+          "text": "The Treaty of Vellmar ended an eleven-year war between the Duchy of Ostravel and the Republic of Calden.",
+          "gold": "supported"
+        },
+        {
+          "text": "Under the Treaty of Vellmar, the Duchy of Ostravel kept the valley of Sorrowmere.",
+          "gold": "supported"
+        },
+        {
+          "text": "Under the Treaty of Vellmar, the Republic of Calden ceded the port of Myrrin to the Duchy of Ostravel.",
+          "gold": "contradicted"
+        },
+        {
+          "text": "The Treaty of Vellmar was signed in 1638.",
+          "gold": "contradicted"
+        },
+        {
+          "text": "Aurel Fennick later became head of state of the Republic of Calden.",
+          "gold": "not_found"
+        }
+      ]
+    },
+    {
+      "id": "final-10-festival-announcement",
+      "source": "The Glimmerbrook Lantern Festival returns to Ashcombe Riverside Park on 22–24 August 2025. Day tickets cost £18 for adults, and children under 12 enter free. This year's programme features 40 lantern installations and a closing-night parade on the Sunday. The festival is cash-free, and all payments must be made by card or phone.",
+      "claims": [
+        {
+          "text": "Children under 12 can attend the Glimmerbrook Lantern Festival for free.",
+          "gold": "supported"
+        },
+        {
+          "text": "The 2025 Glimmerbrook Lantern Festival ends with a parade on the Sunday night.",
+          "gold": "supported"
+        },
+        {
+          "text": "Adult day tickets for the 2025 Glimmerbrook Lantern Festival cost £28.",
+          "gold": "contradicted"
+        },
+        {
+          "text": "The Glimmerbrook Lantern Festival offers free parking at Ashcombe Riverside Park.",
+          "gold": "not_found"
+        },
+        {
+          "text": "The Glimmerbrook Lantern Festival is organised by Ashcombe's town council.",
+          "gold": "not_found"
+        }
+      ]
+    },
+    {
+      "id": "final-11-science-news",
+      "source": "A team from the Hollis Institute of Marine Science reported in the journal Coastal Systems that seagrass meadows in Orrin Bay store an average of 138 tonnes of carbon per hectare in their sediments. The estimate is based on 26 sediment cores collected in 2023. The authors caution that the figure may not apply to other bays with different sediment types. Lead author Dr. Saoirse Venkataraman-Holt said further sampling is planned for 2026.",
+      "claims": [
+        {
+          "text": "The Hollis Institute study found an average of 138 tonnes of carbon per hectare stored in Orrin Bay seagrass sediments.",
+          "gold": "supported"
+        },
+        {
+          "text": "The Hollis Institute's Orrin Bay carbon estimate was based on 26 sediment cores collected in 2023.",
+          "gold": "supported"
+        },
+        {
+          "text": "The Hollis Institute researchers said their Orrin Bay carbon figure applies to seagrass meadows in all bays.",
+          "gold": "contradicted"
+        },
+        {
+          "text": "The Hollis Institute study found that Orrin Bay seagrass sediments store 138 kilograms of carbon per hectare.",
+          "gold": "contradicted"
+        },
+        {
+          "text": "The Hollis Institute's Orrin Bay seagrass study was funded by a government grant.",
+          "gold": "not_found"
+        }
+      ]
+    },
+    {
+      "id": "final-12-transport-update",
+      "source": "From 9 June 2025, Nordvale Rail will run an hourly direct service between Kessling and Port Aubrine, cutting the fastest journey time from 3 h 10 min to 2 h 25 min. Each new train has 312 seats, including 48 in first class. A standard single ticket bought on the day costs USD 64. Because of track work, there will be no direct trains on Sundays until 31 August 2025.",
+      "claims": [
+        {
+          "text": "Nordvale Rail's new direct Kessling–Port Aubrine service cuts the fastest journey time to 2 hours 25 minutes.",
+          "gold": "supported"
+        },
+        {
+          "text": "Each new Nordvale Rail train on the Kessling–Port Aubrine route has 48 first-class seats.",
+          "gold": "supported"
+        },
+        {
+          "text": "Nordvale Rail's direct Kessling–Port Aubrine trains will run every Sunday starting in June 2025.",
+          "gold": "contradicted"
+        },
+        {
+          "text": "A standard same-day single ticket on Nordvale Rail's Kessling–Port Aubrine service costs USD 46.",
+          "gold": "contradicted"
+        },
+        {
+          "text": "Nordvale Rail's new Kessling–Port Aubrine trains have onboard Wi-Fi.",
+          "gold": "not_found"
+        }
+      ]
+    }
+  ]
+}

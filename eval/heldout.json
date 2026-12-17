@@ -1,0 +1,122 @@
+{
+  "note": "Blind held-out benchmark written without seeing the checker's code or existing cases. Every organisation, person, place, product, event and figure in these sources is fictional and invented for this test; any resemblance to real entities is coincidental. Gold labels are judged only against the given source: supported = the source states or directly entails the claim; contradicted = the source states something incompatible with the claim; not_found = the source does not address the claim.",
+  "cases": [
+    {
+      "id": "ho-01-news-brief",
+      "source": "The Merrisford Port Authority announced on Tuesday that the Kellan Strait ferry route will resume service on 14 March after an eight-week suspension for hull repairs. The authority said the crossing, which carried roughly 1.2 million passengers last year, will initially run four sailings a day instead of the usual six. Fares will remain unchanged.",
+      "claims": [
+        {"text": "The Kellan Strait ferry route is scheduled to restart on March 14.", "gold": "supported"},
+        {"text": "The Kellan Strait ferry carried about 1,200,000 passengers last year, according to the Merrisford Port Authority.", "gold": "supported"},
+        {"text": "The Kellan Strait ferry service was suspended for twelve weeks for hull repairs.", "gold": "contradicted"},
+        {"text": "When the Kellan Strait ferry resumes, it will initially run more sailings per day than it usually does.", "gold": "contradicted"},
+        {"text": "The Kellan Strait ferry hull repairs cost the Merrisford Port Authority about 3 million.", "gold": "not_found"}
+      ]
+    },
+    {
+      "id": "ho-02-company-results",
+      "source": "Velloran Systems reported third-quarter revenue of $412 million, up 9% from a year earlier, driven mainly by its cloud storage division. Net income fell to $38 million from $45 million as the company increased spending on research. Chief executive Adaeze Konwick said the company expects full-year revenue between $1.6 billion and $1.65 billion.",
+      "claims": [
+        {"text": "Velloran Systems' third-quarter revenue grew 9% year over year.", "gold": "supported"},
+        {"text": "Velloran Systems' net income rose in the third quarter.", "gold": "contradicted"},
+        {"text": "Velloran Systems reported third-quarter revenue of $421 million.", "gold": "contradicted"},
+        {"text": "Velloran Systems expects its full-year revenue to be at least $1.6 billion.", "gold": "supported"},
+        {"text": "Velloran Systems plans to cut 200 jobs in its hardware unit.", "gold": "not_found"},
+        {"text": "Adaeze Konwick is the chief executive of Velloran Systems.", "gold": "supported"}
+      ]
+    },
+    {
+      "id": "ho-03-health-abstract",
+      "source": "In a randomized trial of 640 adults aged 50 to 70 at three clinics in Ostervale, participants who walked at least 30 minutes a day for 24 weeks showed a 4.1 mmHg average reduction in systolic blood pressure compared with the control group. No significant difference was observed in diastolic blood pressure. The authors note that the study was not designed to assess effects on heart attack risk.",
+      "claims": [
+        {"text": "The Ostervale walking trial enrolled 640 adults between 50 and 70 years old.", "gold": "supported"},
+        {"text": "In the Ostervale trial, daily walking lowered systolic blood pressure by an average of 4.1 mmHg relative to the control group.", "gold": "supported"},
+        {"text": "The Ostervale walking trial found that daily walking significantly reduced diastolic blood pressure.", "gold": "contradicted"},
+        {"text": "The Ostervale walking trial showed that daily walking reduces the risk of heart attack.", "gold": "contradicted"},
+        {"text": "The Ostervale walking trial was funded by a national heart foundation.", "gold": "not_found"}
+      ]
+    },
+    {
+      "id": "ho-04-encyclopedia",
+      "source": "The Tarnquill River is a river in the province of Edrasse. It rises in the Calver Hills and flows roughly 340 kilometres north-east before emptying into Lake Morrow. The river's largest tributary is the Fen Ash. The town of Brindlecote, founded in 1612, stands at the river's main crossing.",
+      "claims": [
+        {"text": "The Tarnquill River is about 340 kilometres long.", "gold": "supported"},
+        {"text": "The Tarnquill River flows into Lake Morrow.", "gold": "supported"},
+        {"text": "The Tarnquill River is about 340 miles long.", "gold": "contradicted"},
+        {"text": "The largest tributary of the Tarnquill River is the Calver.", "gold": "contradicted"},
+        {"text": "The town of Brindlecote on the Tarnquill River was founded in the seventeenth century.", "gold": "supported"},
+        {"text": "The Tarnquill River freezes over in most winters.", "gold": "not_found"}
+      ]
+    },
+    {
+      "id": "ho-05-government-notice",
+      "source": "The Dunmere District Council will close Fallow Lane between Station Road and Ivy Crescent from 3 to 21 June for water main replacement. Access for residents and emergency vehicles will be maintained at all times. Bus route 27 will be diverted via Mill Street during the closure.",
+      "claims": [
+        {"text": "Fallow Lane in Dunmere will be closed from June 3 to June 21.", "gold": "supported"},
+        {"text": "Residents will still be able to reach their homes during the Fallow Lane closure in Dunmere.", "gold": "supported"},
+        {"text": "Bus route 72 will be diverted via Mill Street during the Fallow Lane closure in Dunmere.", "gold": "contradicted"},
+        {"text": "Dunmere District Council is closing Fallow Lane for gas pipe repairs.", "gold": "contradicted"},
+        {"text": "The Fallow Lane works will cost Dunmere District Council £1.4 million.", "gold": "not_found"}
+      ]
+    },
+    {
+      "id": "ho-06-product-spec",
+      "source": "The Arcwell Lumen 8 tablet has an 11-inch display with a 120 Hz refresh rate and weighs 480 grams. It comes with 128 GB of storage, expandable via microSD card up to 1 TB. The battery is rated for up to 12 hours of video playback. The Lumen 8 does not include a charger in the box.",
+      "claims": [
+        {"text": "The Arcwell Lumen 8 tablet weighs just under half a kilogram.", "gold": "supported"},
+        {"text": "The Arcwell Lumen 8 tablet ships with a charger in the box.", "gold": "contradicted"},
+        {"text": "The Arcwell Lumen 8 tablet offers up to twelve hours of video playback.", "gold": "supported"},
+        {"text": "The Arcwell Lumen 8 tablet's storage can be expanded to 2 TB with a microSD card.", "gold": "contradicted"},
+        {"text": "The Arcwell Lumen 8 tablet supports a stylus.", "gold": "not_found"},
+        {"text": "The Arcwell Lumen 8 tablet has an 11-inch screen that refreshes at 120 Hz.", "gold": "supported"}
+      ]
+    },
+    {
+      "id": "ho-07-sports-result",
+      "source": "Port Callow FC beat Ardenmoor United 3-1 on Saturday at Greyfield Park to move to second in the Northern League table. Striker Tomas Velkin scored twice, and midfielder Rhian Osk added the third goal in stoppage time. Ardenmoor's only goal came from a first-half penalty.",
+      "claims": [
+        {"text": "Port Callow FC defeated Ardenmoor United by three goals to one.", "gold": "supported"},
+        {"text": "Port Callow FC's win over Ardenmoor United lifted Port Callow FC to first place in the Northern League.", "gold": "contradicted"},
+        {"text": "Rhian Osk scored two goals in Port Callow FC's win over Ardenmoor United.", "gold": "contradicted"},
+        {"text": "Ardenmoor United's only goal against Port Callow FC came from a penalty.", "gold": "supported"},
+        {"text": "The Port Callow FC versus Ardenmoor United match drew a crowd of 18,000.", "gold": "not_found"},
+        {"text": "Tomas Velkin has scored 15 league goals for Port Callow FC this season.", "gold": "not_found"}
+      ]
+    },
+    {
+      "id": "ho-08-interview-quote",
+      "source": "In an interview with the Selwick Courier, novelist Maren Oduya said her new book took six years to write. 'I rewrote the ending eleven times, and I'm still not sure it's right,' she said. Oduya added that she has no plans to adapt the novel for television.",
+      "claims": [
+        {"text": "Maren Oduya told the Selwick Courier that her new book took six years to write.", "gold": "supported"},
+        {"text": "Maren Oduya said she rewrote the ending of her new novel 11 times.", "gold": "supported"},
+        {"text": "Maren Oduya told the Selwick Courier: 'I rewrote the ending eleven times, and I'm finally sure it's right.'", "gold": "contradicted"},
+        {"text": "Maren Oduya said she is working on a television adaptation of her new novel.", "gold": "contradicted"},
+        {"text": "Maren Oduya's new novel won the Halden Prize for fiction.", "gold": "not_found"},
+        {"text": "Maren Oduya's new novel is published by Greystone House.", "gold": "not_found"}
+      ]
+    },
+    {
+      "id": "ho-09-history",
+      "source": "The Treaty of Aldmoor was signed in 1784 between the Kingdom of Valmere and the Republic of Ostrel, ending a border war that had lasted nine years. Under the treaty, Valmere ceded the coastal town of Saltreach to Ostrel but kept the inland fortress of Kerrow. The treaty was negotiated largely by the Ostrelian envoy Piet Hallam.",
+      "claims": [
+        {"text": "The Treaty of Aldmoor ended a nine-year border war between Valmere and Ostrel.", "gold": "supported"},
+        {"text": "The Treaty of Aldmoor was signed in 1748.", "gold": "contradicted"},
+        {"text": "Under the Treaty of Aldmoor, Ostrel ceded the town of Saltreach to Valmere.", "gold": "contradicted"},
+        {"text": "Valmere kept the fortress of Kerrow under the Treaty of Aldmoor.", "gold": "supported"},
+        {"text": "The Treaty of Aldmoor was negotiated largely by Piet Hallam, an envoy of Valmere.", "gold": "contradicted"},
+        {"text": "The Treaty of Aldmoor led to a century of peace between Valmere and Ostrel.", "gold": "not_found"}
+      ]
+    },
+    {
+      "id": "ho-10-local-event",
+      "source": "The Linthorpe Lantern Festival returns to Wren Park on Saturday 12 October from 5 pm to 10 pm. Entry is free for children under 12, and adult tickets cost £6. Organisers expect around 4,000 visitors, and about 300 hand-made lanterns will be displayed along the lake path.",
+      "claims": [
+        {"text": "Adult tickets to the Linthorpe Lantern Festival cost six pounds.", "gold": "supported"},
+        {"text": "Organisers of the Linthorpe Lantern Festival expect roughly four thousand visitors.", "gold": "supported"},
+        {"text": "Entry to the Linthorpe Lantern Festival is free for all visitors.", "gold": "contradicted"},
+        {"text": "The Linthorpe Lantern Festival will end with a fireworks display.", "gold": "not_found"},
+        {"text": "The Linthorpe Lantern Festival is organised by the Linthorpe Rotary Club.", "gold": "not_found"},
+        {"text": "Food stalls at the Linthorpe Lantern Festival will accept card payments only.", "gold": "not_found"}
+      ]
+    }
+  ]
+}
