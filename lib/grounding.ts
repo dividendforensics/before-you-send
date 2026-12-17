@@ -4,7 +4,7 @@
 import "server-only";
 import { ApplyGuardrailCommand, BedrockRuntimeClient } from "@aws-sdk/client-bedrock-runtime";
 import { fromNodeProviderChain } from "@aws-sdk/credential-providers";
-import { record } from "./health";
+import { record } from "./health.ts";
 
 let client: BedrockRuntimeClient | null = null;
 
