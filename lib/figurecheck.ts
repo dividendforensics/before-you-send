@@ -198,7 +198,8 @@ export function wordShares(claim: string): { pct: number; hedge: Hedge; text: st
     for (const m of t.matchAll(g)) {
       // "a quarter" after first/second/third/fourth is a period, not a share; "half" in "first half" too.
       const before = t.slice(0, m.index);
-      if (/\b(first|second|third|fourth|last|next|previous|final|1|2|3|4)\s+$/.test(before)) continue;
+      if (/\b(first|second|third|fourth|last|next|previous|final|1|2|3|4)[\s-]+$/.test(before)) continue;
+      if (/^[\s-]+(year|yearly|term)\b/.test(t.slice((m.index ?? 0) + m[0].length))) continue;
       const value = pct === -1 ? 100 / WORD_N[m[1]] : pct;
       out.push({ pct: value, hedge: hedgeOf(before), text: m[0] });
     }

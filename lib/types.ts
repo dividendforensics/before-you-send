@@ -75,6 +75,7 @@ export interface BedrockCalls {
   judge: number;
   fixRecheck: number;
   guardrail: number;
+  audit?: number; // second, adversarial read of a "supported" verdict
 }
 
 /** Bedrock grounding check state for one verdict. */
