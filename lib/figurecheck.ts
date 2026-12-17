@@ -16,7 +16,7 @@ export function percentPointClash(claim: string, source: string): string {
   const sPct = pctIn(s);
   for (const n of cPP) if (!sPP.has(n) && sPct.has(n)) return `${n} percentage points vs ${n}%`;
   // A change "by N%" in the claim when the source only has "N percentage points".
-  for (const m of c.matchAll(/\b(?:rose|fell|grew|dropped|declined|increased|decreased|went up|went down|up|down|higher|lower|by)\s(?:by\s)?(\d+(?:\.\d+)?)\s?(?:%|percent|per cent)/g)) {
+  for (const m of c.matchAll(/\b(?:rose|fell|grew|dropped|declined|increased|decreased|went up|went down|up|down|higher|lower|by)\s(?:by\s)?(\d+(?:\.\d+)?)\s?(?:%|percent\b|per cent\b)/g)) {
     const n = m[1];
     if (sPP.has(n) && !sPct.has(n)) return `${n}% vs ${n} percentage points`;
   }
@@ -209,6 +209,9 @@ export function accountFigures(claim: string, source: string, calcs: Calculation
   }
   for (const s of wordShares(claim)) {
     const pcts = results.flatMap((r) => [r, r * 100]).filter((r) => r > 0 && r <= 100);
+    // A share the source writes as a percent ("Women made up 54%") also accounts for "just over half".
+    const written = figuresIn(source).filter((f) => f.unit === "%").map((f) => Number(f.value));
+    if (written.some((r) => withinHedge(s.pct, r, s.hedge === "exact" ? "about" : s.hedge))) continue;
     if (pcts.some((r) => withinHedge(s.pct, r, s.hedge === "exact" ? "about" : s.hedge))) continue;
     allAccounted = false;
     // Arithmetic was shown and none of it fits the words: the share is wrong.
@@ -225,4 +228,31 @@ function hedgeFor(norm: string, value: string): Hedge {
     if (SCALES.some((s) => Math.abs(num * s - n) < 1e-6 * Math.max(1, n))) return hedgeOf(norm.slice(0, m.index));
   }
   return "exact";
+}
+
+/**
+ * A change between two percentages written the wrong way: "rose 10.6 percentage points" when 47% → 52% is
+ * 5 points (10.6% relative), or "fell 1.1%" when the rate fell 1.1 points. Only when the source doesn't state the figure.
+ */
+export function changeKindClash(claim: string, source: string): string {
+  const c = normalize(claim);
+  const srcPct = figuresIn(source).filter((f) => f.unit === "%").map((f) => Number(f.value));
+  const srcVals = new Set(figuresIn(source).map((f) => Number(f.value)));
+  const near = (a: number, b: number, n: string) => Math.abs(a - b) <= 0.5 * 10 ** -((n.split(".")[1]?.length ?? 0)) + 1e-9;
+  const diffs: number[] = [];
+  const rels: number[] = [];
+  for (const a of srcPct) for (const b of srcPct) if (a !== b) { diffs.push(Math.abs(a - b)); rels.push((Math.abs(a - b) / b) * 100); }
+  for (const m of c.matchAll(/(\d+(?:\.\d+)?)\s?(?:percentage[- ]points?|pp\b)/g)) {
+    const n = Number(m[1]);
+    if (srcVals.has(n)) continue;
+    if (diffs.some((d) => near(d, n, m[1]))) continue;
+    if (rels.some((r) => near(r, n, m[1]))) return `${m[1]} is the relative change in %, not percentage points`;
+  }
+  for (const m of c.matchAll(/\b(?:rose|fell|grew|dropped|declined|increased|decreased|climbed|slipped|up|down|by)\s(?:by\s)?(\d+(?:\.\d+)?)\s?(?:%|percent\b|per cent\b)/g)) {
+    const n = Number(m[1]);
+    if (srcVals.has(n)) continue;
+    if (rels.some((r) => near(r, n, m[1]))) continue;
+    if (diffs.some((d) => near(d, n, m[1]))) return `${m[1]} is a change in percentage points, not ${m[1]}%`;
+  }
+  return "";
 }

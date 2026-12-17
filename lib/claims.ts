@@ -235,14 +235,17 @@ const CURRENCY_CODE: Record<string, string> = { usd: "$", "us$": "$", eur: "€"
 export function figuresIn(text: string): Figure[] {
   // Numbers that follow a capitalised word in the original ("Lumen 8") are names, not figures.
   NAME_NUMBER.clear();
-  for (const m of text.matchAll(/\b([A-Z][a-zA-Z]+) (\d{1,3})\b(?!\s?(?:%|percent|million|billion|thousand))/g)) if (!CURRENCY_CODE[m[1].toLowerCase()]) NAME_NUMBER.add(`${m[1].toLowerCase()} ${m[2]}`);
+  for (const m of text.matchAll(/\b([A-Z][a-zA-Z]+) (\d{1,3})\b(?![.,]\d)(?!\s?(?:%|percent|million|billion|thousand))/g)) if (!CURRENCY_CODE[m[1].toLowerCase()]) NAME_NUMBER.add(`${m[1].toLowerCase()} ${m[2]}`);
   const t = normalize(text)
     // Currency codes before a number ("KRW 1.62 trillion", "USD 40") read as the sign.
     .replace(/(?:^|(?<=[\s(]))(usd|us\$|eur|gbp|krw|jpy)\s?(?=\d)/g, (_m, c) => CURRENCY_CODE[c])
     // A number that is part of a name ("Lumen 8", "Line 7", "Windows 11") is not a figure.
-    .replace(/\b([a-z][a-z]+) (\d{1,3})\b(?!\s?(?:%|percent|million|billion|thousand))/g, (m, w, n) =>
+    .replace(/\b([a-z][a-z]+) (\d{1,3})\b(?![.,]\d)(?!\s?(?:%|percent|million|billion|thousand))/g, (m, w, n) =>
       /^(line|model|series|version|gen|generation|phase|route|lumen|windows|iphone|galaxy|pixel)$/.test(w) || NAME_NUMBER.has(`${w} ${n}`) ? `${w} #` : m,
     )
+    // "22 cents" is $0.22; a range "£150-160 million" is £150 million to £160 million.
+    .replace(/\b(\d{1,2}) cents?\b/g, (_m, n) => `$0.${n.padStart(2, "0")}`)
+    .replace(/([$€£¥₩]?)(\d[\d,]*(?:\.\d+)?)\s?-\s?(\d[\d,]*(?:\.\d+)?)\s?(thousand|million|billion|trillion|bn|tn)\b/g, "$1$2 $4 to $1$3 $4")
     // Area units, so "70 m²" is not read as 70 million and never matches "70 square feet".
     .replace(/(\d)\s?(?:m2|sq\.? ?m\b|square met(?:re|er)s?)/g, "$1 sqm")
     .replace(/(\d)\s?(?:km2|sq\.? ?km\b|square kilomet(?:re|er)s?)/g, "$1 sqkm")

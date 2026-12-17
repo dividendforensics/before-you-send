@@ -3,7 +3,7 @@ import { generateText, Output } from "ai";
 import { z } from "zod";
 import { aiModel } from "./ai.ts";
 import { figuresInSource, quoteAppears, unitClash, verifyOffline } from "./claims.ts";
-import { accountFigures, percentPointClash, wordShares } from "./figurecheck.ts";
+import { accountFigures, changeKindClash, percentPointClash, wordShares } from "./figurecheck.ts";
 import { groundingConfigured, groundingScore, groundingThreshold } from "./grounding.ts";
 import { record } from "./health.ts";
 import type { BedrockCalls, VerifyResult } from "./types.ts";
@@ -34,6 +34,7 @@ Check these traps one by one before you answer:
 6. Every part of the claim must be supported; one unsupported part makes the whole claim not_found, one wrong part makes it contradicted.
 7. Approximate words: "nearly/almost X" means a little under X; "about/roughly/around X" means close to X; "more than/over X" means above X. "Nearly half" for 42% is wrong; "about a quarter" for 19% is wrong.
 8. Who did what to whom must match: swapped roles, subjects or objects are contradicted. A negation ("not", "no", "never") that the excerpt lacks, or the reverse, is contradicted.
+- When a figure in the claim follows from the excerpt's numbers (a sum, difference, share, growth rate or rounded value), do the arithmetic and judge it. Don't answer not_found just because the excerpt doesn't write that figure out.
 - calculations: for any figure or share in the claim that is not written exactly in the excerpt (a sum, difference, ratio, percentage, share in words, or a rounded value), write the arithmetic using only numbers from the excerpt, and its result. Use plain numbers, + - * / and brackets only. Code will recompute it.
 - quote: copy the deciding words from the excerpt exactly, character for character. Never paraphrase. Never quote the claim. If the evidence is in separate places, join the exact pieces with " ... ".
 - counterQuote: if any part of the excerpt points the other way, copy it exactly. Otherwise leave it empty.
@@ -119,7 +120,7 @@ export async function verifyClaim(claim: string, context: string, excerpt: strin
       }
       // Code checks that the model can't overrule: unit or currency swaps, % vs percentage points.
       const units = unitClash(claim, excerpt);
-      const pp = percentPointClash(claim, excerpt);
+      const pp = percentPointClash(claim, excerpt) || changeKindClash(claim, excerpt);
       if (verdict === "supported" && (units || pp)) {
         verdict = "contradicted";
         explanation = `The figure is right but its measure isn't: ${units || pp}.`;
@@ -134,8 +135,10 @@ export async function verifyClaim(claim: string, context: string, excerpt: strin
         verdict = "not_found";
         explanation = "The AI matched this claim, but at least one of its figures isn't in the source or worked out from it, so it needs your eyes.";
       }
-      // Bedrock grounding check, when set up: a low score blocks "supported".
-      if (verdict === "supported" && grounding !== null && grounding < threshold) {
+      // Bedrock grounding check, when set up: a low score blocks "supported". It scores wording, so it can't
+      // judge a figure that code has already recomputed from the source's own numbers; those skip it.
+      const derived = figures === false && account.allAccounted;
+      if (verdict === "supported" && !derived && grounding !== null && grounding < threshold) {
         verdict = "not_found";
         explanation = `The AI matched this claim, but the Amazon Bedrock grounding check scored it ${grounding.toFixed(2)}, below ${threshold}. Read the source yourself.`;
       }
