@@ -229,7 +229,8 @@ export function accountFigures(claim: string, source: string, calcs: Calculation
   let wrong = "";
   let computed = false;
   for (const f of figuresIn(claim)) {
-    if (YEAR_NUM.test(f.value)) continue;
+    // A bare 4-digit number is a year, unless written with a thousands comma ("1,720 short").
+    if (YEAR_NUM.test(f.value) && !norm.includes(`${f.value[0]},${f.value.slice(1)}`)) continue;
     const v = Number(f.value);
     if (opResults.some((r) => matches(v, r, hedgeFor(norm, f.value)))) computed = true;
     if (srcValues.has(String(v))) continue;
