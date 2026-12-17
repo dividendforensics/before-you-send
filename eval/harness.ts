@@ -36,7 +36,7 @@ async function worker() {
     if (r.mode !== "ai") fallbacks++;
     appendFileSync(
       outFile,
-      `${JSON.stringify({ key: j.key, type: j.type ?? "", gold: j.gold, got: r.verdict, mode: r.mode, grounding: r.checks.grounding, calls: r.calls, text: j.text, why: r.explanation })}\n`,
+      `${JSON.stringify({ key: j.key, type: j.type ?? "", gold: j.gold, got: r.verdict, mode: r.mode, grounding: r.checks.grounding, arith: r.checks.arithmetic, calls: r.calls, text: j.text, why: r.explanation })}\n`,
     );
   }
 }

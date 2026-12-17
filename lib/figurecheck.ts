@@ -27,7 +27,11 @@ export function percentPointClash(claim: string, source: string): string {
 
 /** Evaluates + - * / and brackets on plain numbers. Returns null for anything else. */
 export function evalArithmetic(expr: string): number | null {
-  const src = expr.replace(/,(?=\d{3}\b)/g, "").replace(/[×x]/g, "*").replace(/÷/g, "/").replace(/\s+/g, "");
+  const src = expr
+    .toLowerCase()
+    .replace(/\b(?:thousand|million|billion|trillion|bn|m|k|percent|per cent|pp|points?)\b/g, "")
+    .replace(/[$€£¥₩%]/g, "")
+    .replace(/,(?=\d{3}\b)/g, "").replace(/[×x]/g, "*").replace(/÷/g, "/").replace(/\s+/g, "");
   if (!/^[\d.+\-*/()]+$/.test(src)) return null;
   let i = 0;
   const peek = () => src[i];
@@ -93,6 +97,19 @@ export interface Calculation {
 }
 
 /** Calculations whose every operand is a number in the source and whose result is computed correctly. Returns their values. */
+export function recompute(calcs: Calculation[], source: string): { expression: string; value: number | null }[] {
+  const have = sourceNumbers(source);
+  return calcs.slice(0, 6).map((c) => {
+    const ops = evalOperands(c.expression);
+    const ok = ops.length > 0 && ops.every((o) => have.has(String(Number(o))) || FREE_OPERANDS.has(String(Number(o))));
+    return { expression: c.expression.slice(0, 120), value: ok ? evalArithmetic(c.expression) : null };
+  });
+}
+
+function evalOperands(expr: string): string[] {
+  return expr.replace(/,(?=\d{3}\b)/g, "").match(/\d+(?:\.\d+)?/g) ?? [];
+}
+
 export function checkedResults(calcs: Calculation[], source: string): number[] {
   const have = sourceNumbers(source);
   const out: number[] = [];
@@ -191,7 +208,7 @@ export interface FigureCheck {
  * Accounts for each figure in the claim: either it is written in the source (with its unit), or it equals
  * the result of one of the AI's calculations, which code recomputes from source numbers only.
  */
-export function accountFigures(claim: string, source: string, calcs: Calculation[]): FigureCheck {
+export function accountFigures(claim: string, source: string, calcs: Calculation[], quote = ""): FigureCheck {
   const results = checkedResults(calcs, source);
   const srcValues = new Set(figuresIn(source).map((f) => String(Number(f.value))));
   const norm = normalize(claim);
@@ -209,8 +226,8 @@ export function accountFigures(claim: string, source: string, calcs: Calculation
   }
   for (const s of wordShares(claim)) {
     const pcts = results.flatMap((r) => [r, r * 100]).filter((r) => r > 0 && r <= 100);
-    // A share the source writes as a percent ("Women made up 54%") also accounts for "just over half".
-    const written = figuresIn(source).filter((f) => f.unit === "%").map((f) => Number(f.value));
+    // A share that the deciding quote writes as a percent ("Women made up 54%") also accounts for "just over half".
+    const written = (quote ? figuresIn(quote) : []).filter((f) => f.unit === "%").map((f) => Number(f.value));
     if (written.some((r) => withinHedge(s.pct, r, s.hedge === "exact" ? "about" : s.hedge))) continue;
     if (pcts.some((r) => withinHedge(s.pct, r, s.hedge === "exact" ? "about" : s.hedge))) continue;
     allAccounted = false;
@@ -253,6 +270,43 @@ export function changeKindClash(claim: string, source: string): string {
     if (srcVals.has(n)) continue;
     if (rels.some((r) => near(r, n, m[1]))) continue;
     if (diffs.some((d) => near(d, n, m[1]))) return `${m[1]} is a change in percentage points, not ${m[1]}%`;
+  }
+  return "";
+}
+
+const CODE_RE = /^[a-z]{1,4}-?\d{1,4}[a-z]?$/;
+const NUM_TOKEN = /^([$€£¥₩]?)(\d[\d,]*(?:\.\d+)?)(%?)$/;
+
+function tokens(text: string): string[] {
+  return normalize(text).replace(/[(),;:]/g, " ").split(/\s+/).map((t) => t.replace(/[.,]+$/, "")).filter(Boolean);
+}
+
+/**
+ * A figure tied to the wrong product or code: "the P40 costs $39" when the source says "$39 for the P20 and $49
+ * for the P40". Flags it when, in the same source sentence, another figure of the same kind sits closer to the
+ * claim's code, and the claim's figure sits closer to a code the claim doesn't name.
+ */
+export function misattributed(claim: string, source: string): string {
+  const ct = tokens(claim);
+  const codes = ct.filter((t) => CODE_RE.test(t) && /\d/.test(t) && /[a-z]/.test(t));
+  const nums = ct.map((t) => NUM_TOKEN.exec(t)).filter((m): m is RegExpExecArray => Boolean(m) && !YEAR_NUM.test(m![2]));
+  if (!codes.length || !nums.length) return "";
+  for (const sen of source.split(/(?<=[.!?])\s+/)) {
+    const st = tokens(sen);
+    for (const code of codes) {
+      const ci = st.indexOf(code);
+      if (ci < 0) continue;
+      for (const n of nums) {
+        const kind = (m: RegExpExecArray) => `${m[1]}${m[3]}`;
+        const at = st.findIndex((t) => { const m = NUM_TOKEN.exec(t); return m && m[2].replace(/,/g, "") === n[2].replace(/,/g, "") && kind(m) === kind(n); });
+        if (at < 0) continue;
+        const others = st.map((t, i) => ({ m: NUM_TOKEN.exec(t), i })).filter((o) => o.m && o.i !== at && kind(o.m) === kind(n) && !YEAR_NUM.test(o.m[2]));
+        const closerOther = others.some((o) => Math.abs(o.i - ci) < Math.abs(at - ci));
+        const otherCodes = st.map((t, i) => ({ t, i })).filter((o) => CODE_RE.test(o.t) && /\d/.test(o.t) && /[a-z]/.test(o.t) && !codes.includes(o.t));
+        const closerCode = otherCodes.some((o) => Math.abs(o.i - at) < Math.abs(ci - at));
+        if (closerOther && closerCode) return `${n[0]} goes with ${otherCodes.sort((a, b) => Math.abs(a.i - at) - Math.abs(b.i - at))[0].t.toUpperCase()} in the source, not ${code.toUpperCase()}`;
+      }
+    }
   }
   return "";
 }

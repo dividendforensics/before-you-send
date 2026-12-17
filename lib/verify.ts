@@ -3,7 +3,7 @@ import { generateText, Output } from "ai";
 import { z } from "zod";
 import { aiModel } from "./ai.ts";
 import { figuresInSource, quoteAppears, unitClash, verifyOffline } from "./claims.ts";
-import { accountFigures, changeKindClash, percentPointClash, wordShares } from "./figurecheck.ts";
+import { accountFigures, changeKindClash, misattributed, percentPointClash, recompute, wordShares } from "./figurecheck.ts";
 import { groundingConfigured, groundingScore, groundingThreshold } from "./grounding.ts";
 import { record } from "./health.ts";
 import type { BedrockCalls, VerifyResult } from "./types.ts";
@@ -119,15 +119,15 @@ export async function verifyClaim(claim: string, context: string, excerpt: strin
         explanation = "The AI's evidence wasn't found word for word in this source, so its verdict doesn't count. Read the source yourself.";
       }
       // Code checks that the model can't overrule: unit or currency swaps, % vs percentage points.
-      const units = unitClash(claim, excerpt);
+      const units = unitClash(claim, excerpt) || misattributed(claim, excerpt);
       const pp = percentPointClash(claim, excerpt) || changeKindClash(claim, excerpt);
       if (verdict === "supported" && (units || pp)) {
         verdict = "contradicted";
-        explanation = `The figure is right but its measure isn't: ${units || pp}.`;
+        explanation = `The figure is in the source, but not as the claim uses it: ${units || pp}.`;
       }
       // Figures are checked by code: each figure must be in the source, or follow from arithmetic on source
       // numbers that code recomputes. Shares in words ("nearly half") must fit that arithmetic too.
-      const account = accountFigures(claim, excerpt, output.calculations ?? []);
+      const account = accountFigures(claim, excerpt, output.calculations ?? [], lock ? output.quote : "");
       if (verdict === "supported" && account.wrong) {
         verdict = "contradicted";
         explanation = `The source's own numbers don't fit the claim's wording: ${account.wrong}.`;
@@ -173,6 +173,7 @@ export async function verifyClaim(claim: string, context: string, excerpt: strin
           groundingThreshold: grounding === null ? null : threshold,
           groundingFailed,
           judgesAgree: rules.verdict === verdict,
+          arithmetic: recompute(output.calculations ?? [], excerpt),
         },
         mode: "ai",
         calls,
