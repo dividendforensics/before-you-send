@@ -134,6 +134,29 @@ async function audit(model: NonNullable<ReturnType<typeof aiModel>>, claim: stri
   return output.problems.filter((p) => !p.sourceWords.trim() || quoteAppears(p.sourceWords, excerpt));
 }
 
+const TRIGGERS: Partial<Record<string, RegExp>> = {
+  cause: /\b(because|due to|owing to|thanks to|caused|causing|led to|leading to|resulted in|as a result|to cover|in order to|so that|blamed|credited|drove|driven by)\b/i,
+  scope: /\b(all|every|each|any|only|never|always|none|no one|nobody|entire|whole|without exception|everyone|everything)\b/i,
+};
+
+/**
+ * The audit model over-reports. Keep a problem only when it is checkable:
+ * - cause and scope: the claim itself uses a cause or scope word, and that word is in the problem's claim words;
+ *   the source may be silent.
+ * - period, roles, comparison, condition: only when the source words that show the clash are really in the source
+ *   and the reviewer marks them incompatible with the claim.
+ * Planted instructions are handled by code, so the audit's own "source_instruction" and "other" are dropped.
+ */
+function auditCounts(p: z.infer<typeof auditSchema>["problems"][number], claim: string): boolean {
+  const trig = TRIGGERS[p.kind];
+  if (trig) {
+    const m = claim.match(trig);
+    return !!m && new RegExp(`\\b${m[0].replace(/\s+/g, "\\s+")}\\b`, "i").test(p.claimWords);
+  }
+  if (p.kind === "source_instruction" || p.kind === "other") return false;
+  return p.incompatible && !!p.sourceWords.trim();
+}
+
 export type Allowance = "ok" | "per_ip" | "total";
 
 export async function verifyClaim(claim: string, context: string, excerpt: string, allowance: Allowance): Promise<VerifyResult> {
@@ -216,7 +239,7 @@ export async function verifyClaim(claim: string, context: string, excerpt: strin
       if (verdict === "supported") {
         calls.audit = 1;
         try {
-          const problems = await audit(model, claim, context, excerpt);
+          const problems = (await audit(model, claim, context, excerpt)).filter((p) => auditCounts(p, claim));
           const hard = problems.find((p) => p.incompatible && p.sourceWords.trim());
           const any = problems[0];
           if (hard) {
