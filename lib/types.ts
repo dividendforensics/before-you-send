@@ -24,6 +24,7 @@ export interface Checks {
   groundingThreshold: number | null; // score needed for "supported" (GROUNDING_THRESHOLD)
   groundingFailed: boolean; // the grounding check is set up but the call failed, so this verdict is missing a judge
   judgesAgree: boolean | null; // the AI judge and the rule-based judge reached the same verdict
+  arithmetic?: { expression: string; value: number | null }[]; // the AI's working, recomputed by code from source numbers (null = rejected)
 }
 
 export interface Claim {
