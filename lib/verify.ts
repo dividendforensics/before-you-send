@@ -154,6 +154,8 @@ function auditCounts(p: z.infer<typeof auditSchema>["problems"][number], claim: 
     return !!m && new RegExp(`\\b${m[0].replace(/\s+/g, "\\s+")}\\b`, "i").test(p.claimWords);
   }
   if (p.kind === "source_instruction" || p.kind === "other") return false;
+  // Who did what, and which period, are plain reading: source words that really show it are enough.
+  if (p.kind === "roles" || p.kind === "period") return !!p.sourceWords.trim();
   return p.incompatible && !!p.sourceWords.trim();
 }
 

@@ -250,6 +250,9 @@ export function figuresIn(text: string): Figure[] {
     .replace(/(\d)\s?(?:m2|sq\.? ?m\b|square met(?:re|er)s?)/g, "$1 sqm")
     .replace(/(\d)\s?(?:km2|sq\.? ?km\b|square kilomet(?:re|er)s?)/g, "$1 sqkm")
     .replace(/(\d)\s?(?:ft2|sq\.? ?ft\b|square f(?:ee|oo)t)/g, "$1 sqft")
+    // Time units written short ("75 min", "2 hrs") read as the full word.
+    .replace(/(\d)\s?(?:mins?|minutes)\b/g, "$1 minute")
+    .replace(/(\d)\s?(?:hrs?|hours|h)\b/g, "$1 hour")
     .replace(/(\d)-(?=[a-z])/g, "$1 ")
     .replace(/\b(\d+)(?:st|nd|rd|th)\b/g, "$1")
     .replace(/\bq([1-4])\b/g, "$1 quarter")
