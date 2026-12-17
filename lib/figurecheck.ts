@@ -85,6 +85,15 @@ function sourceNumbers(source: string): Set<string> {
   const out = new Set<string>();
   for (const f of figuresIn(source)) out.add(String(Number(f.value)));
   for (const m of normalize(source).matchAll(/\d[\d,]*(?:\.\d+)?/g)) out.add(String(Number(m[0].replace(/,/g, ""))));
+  // "25% off" or "50% more" may be written as 0.25, 0.75, 1.5 in a calculation.
+  for (const f of figuresIn(source)) {
+    if (f.unit !== "%") continue;
+    const p = Number(f.value) / 100;
+    for (const v of [p, 1 + p, 1 - p]) out.add(String(Math.round(v * 1e6) / 1e6));
+  }
+  for (const [w, v] of [["half", 0.5], ["third", 1 / 3], ["quarter", 0.25], ["double", 2], ["twice", 2], ["triple", 3]] as const) {
+    if (new RegExp(`\\b${w}`).test(normalize(source))) { out.add(String(v)); out.add(String(1 + v)); }
+  }
   return out;
 }
 
@@ -202,6 +211,8 @@ export interface FigureCheck {
   allAccounted: boolean;
   /** A word share or figure that checked arithmetic shows to be wrong ("nearly half" when it is 42.3%). */
   wrong: string;
+  /** At least one figure in the claim equals the result of checked arithmetic. */
+  computed: boolean;
 }
 
 /**
@@ -210,13 +221,17 @@ export interface FigureCheck {
  */
 export function accountFigures(claim: string, source: string, calcs: Calculation[], quote = ""): FigureCheck {
   const results = checkedResults(calcs, source);
+  // Only real arithmetic (with an operator) counts as working a figure out, not a number copied as is.
+  const opResults = checkedResults(calcs.filter((c) => /\d\s*[-+*/×÷]\s*[\d(]/.test(c.expression)), source);
   const srcValues = new Set(figuresIn(source).map((f) => String(Number(f.value))));
   const norm = normalize(claim);
   let allAccounted = true;
   let wrong = "";
+  let computed = false;
   for (const f of figuresIn(claim)) {
     if (YEAR_NUM.test(f.value)) continue;
     const v = Number(f.value);
+    if (opResults.some((r) => matches(v, r, hedgeFor(norm, f.value)))) computed = true;
     if (srcValues.has(String(v))) continue;
     // Find how the figure is hedged in the claim text.
     const raw = f.value;
@@ -229,12 +244,12 @@ export function accountFigures(claim: string, source: string, calcs: Calculation
     // A share that the deciding quote writes as a percent ("Women made up 54%") also accounts for "just over half".
     const written = (quote ? figuresIn(quote) : []).filter((f) => f.unit === "%").map((f) => Number(f.value));
     if (written.some((r) => withinHedge(s.pct, r, s.hedge === "exact" ? "about" : s.hedge))) continue;
-    if (pcts.some((r) => withinHedge(s.pct, r, s.hedge === "exact" ? "about" : s.hedge))) continue;
+    if (pcts.some((r) => withinHedge(s.pct, r, s.hedge === "exact" ? "about" : s.hedge))) { computed = true; continue; }
     allAccounted = false;
     // Arithmetic was shown and none of it fits the words: the share is wrong.
     if (pcts.length && !wrong) wrong = `"${s.text}" doesn't fit ${pcts.map((p) => `${Math.round(p * 10) / 10}%`).join(" or ")}`;
   }
-  return { allAccounted, wrong };
+  return { allAccounted, wrong, computed };
 }
 
 function hedgeFor(norm: string, value: string): Hedge {
@@ -275,6 +290,11 @@ export function changeKindClash(claim: string, source: string): string {
 }
 
 const CODE_RE = /^[a-z]{1,4}-?\d{1,4}[a-z]?$/;
+const NOT_CODE = /^(q[1-4]|h[12]|fy\d+|cy\d+|co2|m[23]|km[23]|cm[23]|ft[23]|mm[23]|n95|p[0-9]{2}th)$/;
+/** Product or model codes as written in capitals in the original text (P40, LQ-7, A3), not units like m² or periods like Q3. */
+function codesOf(original: string): Set<string> {
+  return new Set([...original.matchAll(/\b[A-Z]{1,4}-?\d{1,4}[A-Za-z]?\b/g)].map((m) => m[0].toLowerCase()).filter((t) => !NOT_CODE.test(t)));
+}
 const NUM_TOKEN = /^([$€£¥₩]?)(\d[\d,]*(?:\.\d+)?)(%?)$/;
 
 function tokens(text: string): string[] {
@@ -288,7 +308,9 @@ function tokens(text: string): string[] {
  */
 export function misattributed(claim: string, source: string): string {
   const ct = tokens(claim);
-  const codes = ct.filter((t) => CODE_RE.test(t) && /\d/.test(t) && /[a-z]/.test(t));
+  const claimCodes = codesOf(claim);
+  const srcCodes = codesOf(source);
+  const codes = ct.filter((t) => CODE_RE.test(t) && claimCodes.has(t));
   const nums = ct.map((t) => NUM_TOKEN.exec(t)).filter((m): m is RegExpExecArray => Boolean(m) && !YEAR_NUM.test(m![2]));
   if (!codes.length || !nums.length) return "";
   for (const sen of source.split(/(?<=[.!?])\s+/)) {
@@ -302,11 +324,29 @@ export function misattributed(claim: string, source: string): string {
         if (at < 0) continue;
         const others = st.map((t, i) => ({ m: NUM_TOKEN.exec(t), i })).filter((o) => o.m && o.i !== at && kind(o.m) === kind(n) && !YEAR_NUM.test(o.m[2]));
         const closerOther = others.some((o) => Math.abs(o.i - ci) < Math.abs(at - ci));
-        const otherCodes = st.map((t, i) => ({ t, i })).filter((o) => CODE_RE.test(o.t) && /\d/.test(o.t) && /[a-z]/.test(o.t) && !codes.includes(o.t));
+        const otherCodes = st.map((t, i) => ({ t, i })).filter((o) => srcCodes.has(o.t) && !codes.includes(o.t));
         const closerCode = otherCodes.some((o) => Math.abs(o.i - at) < Math.abs(ci - at));
         if (closerOther && closerCode) return `${n[0]} goes with ${otherCodes.sort((a, b) => Math.abs(a.i - at) - Math.abs(b.i - at))[0].t.toUpperCase()} in the source, not ${code.toUpperCase()}`;
       }
     }
   }
   return "";
+}
+
+const HIGH = /\b(fastest|highest|largest|biggest|greatest|most|strongest|steepest|top|best)\b/;
+const LOW = /\b(slowest|lowest|smallest|least|weakest|worst)\b/;
+
+/** "The fastest growth" when the AI's first (the claim's own) recomputed figure isn't the largest of those it compared. */
+export function superlativeClash(claim: string, work: { expression: string; value: number | null }[]): string {
+  const c = normalize(claim);
+  const hi = HIGH.test(c);
+  const lo = LOW.test(c);
+  if (hi === lo) return "";
+  const vals = work.map((w) => w.value);
+  if (vals.length < 2 || vals.some((v) => v === null)) return "";
+  const [own, ...rest] = vals as number[];
+  const beaten = hi ? rest.some((v) => v > own) : rest.some((v) => v < own);
+  if (!beaten) return "";
+  const best = hi ? Math.max(...rest) : Math.min(...rest);
+  return `the claim's item works out to ${Math.round(own * 10) / 10}, but another works out to ${Math.round(best * 10) / 10}`;
 }

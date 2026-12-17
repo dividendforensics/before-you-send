@@ -3,7 +3,7 @@ import { generateText, Output } from "ai";
 import { z } from "zod";
 import { aiModel } from "./ai.ts";
 import { figuresInSource, quoteAppears, unitClash, verifyOffline } from "./claims.ts";
-import { accountFigures, changeKindClash, misattributed, percentPointClash, recompute, wordShares } from "./figurecheck.ts";
+import { accountFigures, changeKindClash, misattributed, percentPointClash, recompute, superlativeClash, wordShares } from "./figurecheck.ts";
 import { groundingConfigured, groundingScore, groundingThreshold } from "./grounding.ts";
 import { record } from "./health.ts";
 import type { BedrockCalls, VerifyResult } from "./types.ts";
@@ -35,6 +35,7 @@ Check these traps one by one before you answer:
 7. Approximate words: "nearly/almost X" means a little under X; "about/roughly/around X" means close to X; "more than/over X" means above X. "Nearly half" for 42% is wrong; "about a quarter" for 19% is wrong.
 8. Who did what to whom must match: swapped roles, subjects or objects are contradicted. A negation ("not", "no", "never") that the excerpt lacks, or the reverse, is contradicted.
 - When a figure in the claim follows from the excerpt's numbers (a sum, difference, share, growth rate or rounded value), do the arithmetic and judge it. Don't answer not_found just because the excerpt doesn't write that figure out.
+- For a superlative or ranking ("the fastest", "the highest", "the most"), put the claim's own item first in calculations, then every other item it is compared with, each worked out the same way.
 - calculations: for any figure or share in the claim that is not written exactly in the excerpt (a sum, difference, ratio, percentage, share in words, or a rounded value), write the arithmetic using only numbers from the excerpt, and its result. Use plain numbers, + - * / and brackets only. Code will recompute it.
 - quote: copy the deciding words from the excerpt exactly, character for character. Never paraphrase. Never quote the claim. If the evidence is in separate places, join the exact pieces with " ... ".
 - counterQuote: if any part of the excerpt points the other way, copy it exactly. Otherwise leave it empty.
@@ -128,6 +129,17 @@ export async function verifyClaim(claim: string, context: string, excerpt: strin
       // Figures are checked by code: each figure must be in the source, or follow from arithmetic on source
       // numbers that code recomputes. Shares in words ("nearly half") must fit that arithmetic too.
       const account = accountFigures(claim, excerpt, output.calculations ?? [], lock ? output.quote : "");
+      // A superlative ("the fastest growth") must fit the AI's own recomputed figures for every item compared.
+      const top = superlativeClash(claim, recompute(output.calculations ?? [], excerpt));
+      if (verdict === "supported" && top) {
+        verdict = "not_found";
+        explanation = `The AI matched this claim, but its own recomputed figures don't show it: ${top}. Read the source yourself.`;
+      }
+      // The AI called it wrong, yet its own arithmetic, checked by code, gives the claim's figure: don't raise a false alarm.
+      if (verdict === "contradicted" && !units && !pp && !account.wrong && figures === false && account.allAccounted && account.computed) {
+        verdict = "not_found";
+        explanation = "The AI called this wrong, but its own arithmetic from the source gives the claim's figure. Check it yourself.";
+      }
       if (verdict === "supported" && account.wrong) {
         verdict = "contradicted";
         explanation = `The source's own numbers don't fit the claim's wording: ${account.wrong}.`;
@@ -137,7 +149,7 @@ export async function verifyClaim(claim: string, context: string, excerpt: strin
       }
       // Bedrock grounding check, when set up: a low score blocks "supported". It scores wording, so it can't
       // judge a figure that code has already recomputed from the source's own numbers; those skip it.
-      const derived = figures === false && account.allAccounted;
+      const derived = account.computed && account.allAccounted;
       if (verdict === "supported" && !derived && grounding !== null && grounding < threshold) {
         verdict = "not_found";
         explanation = `The AI matched this claim, but the Amazon Bedrock grounding check scored it ${grounding.toFixed(2)}, below ${threshold}. Read the source yourself.`;
