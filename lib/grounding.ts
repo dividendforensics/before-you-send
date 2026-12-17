@@ -31,9 +31,9 @@ export async function groundingScore(claim: string, source: string): Promise<{ s
         guardrailVersion: process.env.GUARDRAIL_VERSION ?? "DRAFT",
         source: "OUTPUT",
         content: [
-          { text: { text: source.slice(0, 100_000), qualifiers: ["grounding_source"] } },
+          { text: { text: source.slice(0, 6_000), qualifiers: ["grounding_source"] } },
           { text: { text: "Is this statement true according to the source?", qualifiers: ["query"] } },
-          { text: { text: claim.slice(0, 5_000), qualifiers: ["guard_content"] } },
+          { text: { text: claim.slice(0, 1_200), qualifiers: ["guard_content"] } },
         ],
       }),
     );

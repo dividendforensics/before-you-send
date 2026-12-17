@@ -93,6 +93,6 @@ export interface SplitResult {
 
 export const LIMITS = {
   answerChars: 12000,
-  excerptChars: 20000,
+  excerptChars: 6000, // also bounds the grounding check: at most ~8 text units per call
   maxClaims: 25,
 } as const;

@@ -62,6 +62,7 @@ export default function Checker() {
   const [history, setHistory] = useState<SavedReceipt[]>([]);
   const [saveReceipts, setSaveReceipts] = useState(true);
   const [limited, setLimited] = useState(false);
+  const [claimsMs, setClaimsMs] = useState<number | null>(null);
   const topRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -112,6 +113,7 @@ export default function Checker() {
   async function findClaims() {
     setError("");
     setBusy(true);
+    const started = performance.now();
     try {
       const res = await fetch("/api/claims", {
         method: "POST",
@@ -125,6 +127,7 @@ export default function Checker() {
         setError("No checkable facts found. This answer may be mostly opinion, advice or predictions.");
         return;
       }
+      setClaimsMs(performance.now() - started);
       setClaims(result.claims);
       setUncheckable(result.uncheckable ?? []);
       setMode(result.mode);
@@ -269,7 +272,11 @@ export default function Checker() {
                 <strong>
                   {checked} of {claims.length} checked
                 </strong>
-                <span className="muted small"> · found by {mode === "ai" ? "AI" : "built-in rules"}</span>
+                <span className="muted small">
+                  {" "}
+                  · found by {mode === "ai" ? "AI" : "built-in rules"}
+                  {claimsMs !== null && ` in ${(claimsMs / 1000).toFixed(1)} s`}
+                </span>
               </div>
               <div className="row gap">
                 <button className="ghost" onClick={restart} type="button">
@@ -400,6 +407,7 @@ function ClaimCard({
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<VerifyResult | null>(null);
   const [error, setError] = useState("");
+  const [ms, setMs] = useState<number | null>(null);
   // A verdict belongs to the exact source text it was checked against. If the source changes while a check
   // is running, that check is cancelled and any late answer is thrown away.
   const excerptNow = useRef(claim.sourceExcerpt);
@@ -417,6 +425,7 @@ function ClaimCard({
     const sent = claim.sourceExcerpt;
     setBusy(true);
     setError("");
+    const started = performance.now();
     try {
       const res = await fetch("/api/verify", {
         method: "POST",
@@ -429,6 +438,7 @@ function ClaimCard({
       // Ignore the answer if a newer check started or the source changed after this one was sent.
       if (inflight.current?.id !== id || excerptNow.current !== sent) return;
       const r = data as VerifyResult;
+      setMs(performance.now() - started);
       setResult(r);
       onChange({
         verdict: r.verdict,
@@ -626,6 +636,12 @@ function ClaimCard({
                 )}
               </p>
               <CheckRow r={result} />
+              {ms !== null && (
+                <p className="timing">
+                  Compared in {(ms / 1000).toFixed(1)} s ({result.mode === "ai" ? "AI" : "built-in rules"}
+                  {typeof result.checks?.grounding === "number" ? " + Bedrock grounding check" : ""})
+                </p>
+              )}
               {result.limited && (
                 <p className="small muted">The AI is resting after a busy period, so the built-in rules answered this one. Try again in a few minutes.</p>
               )}
