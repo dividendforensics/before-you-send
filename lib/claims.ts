@@ -243,6 +243,10 @@ export function figuresIn(text: string): Figure[] {
     .replace(/\b([a-z][a-z]+) (\d{1,3})\b(?!\s?(?:%|percent|million|billion|thousand))/g, (m, w, n) =>
       /^(line|model|series|version|gen|generation|phase|route|lumen|windows|iphone|galaxy|pixel)$/.test(w) || NAME_NUMBER.has(`${w} ${n}`) ? `${w} #` : m,
     )
+    // Area units, so "70 m²" is not read as 70 million and never matches "70 square feet".
+    .replace(/(\d)\s?(?:m2|sq\.? ?m\b|square met(?:re|er)s?)/g, "$1 sqm")
+    .replace(/(\d)\s?(?:km2|sq\.? ?km\b|square kilomet(?:re|er)s?)/g, "$1 sqkm")
+    .replace(/(\d)\s?(?:ft2|sq\.? ?ft\b|square f(?:ee|oo)t)/g, "$1 sqft")
     .replace(/(\d)-(?=[a-z])/g, "$1 ")
     .replace(/\b(\d+)(?:st|nd|rd|th)\b/g, "$1")
     .replace(/\bq([1-4])\b/g, "$1 quarter")
@@ -338,10 +342,10 @@ function unitAfter(text: string, num: string): string {
   return figuresIn(text).find((f) => f.value === num)?.unit ?? "";
 }
 
-const MEASURES = new Set(["%", "$", "€", "£", "¥", "₩", "mile", "kilometre", "kilometer", "km", "metre", "meter", "m", "feet", "foot", "kg", "kilogram", "pound", "lb", "hour", "minute", "second", "day", "week", "month", "year", "inch", "centimetre", "cm", "gram", "litre", "liter", "euro", "dollar", "won", "yen", "tonne", "ton", "kilo", "milligram", "mg", "mile", "acre", "hectare", "square", "degree", "mph", "kph", "watt", "gb", "tb", "mb", "hz", "quarter"]);
+const MEASURES = new Set(["%", "$", "€", "£", "¥", "₩", "mile", "kilometre", "kilometer", "km", "metre", "meter", "m", "feet", "foot", "kg", "kilogram", "pound", "lb", "hour", "minute", "second", "day", "week", "month", "year", "inch", "centimetre", "cm", "gram", "litre", "liter", "euro", "dollar", "won", "yen", "tonne", "ton", "kilo", "milligram", "mg", "mile", "acre", "hectare", "square", "degree", "mph", "kph", "watt", "gb", "tb", "mb", "hz", "quarter", "sqm", "sqkm", "sqft"]);
 
 /** A figure in the claim whose number is in the source but with a different measure (340 miles vs 340 km). */
-function unitClash(claim: string, source: string): string {
+export function unitClash(claim: string, source: string): string {
   const src = figuresIn(source);
   for (const f of figuresIn(claim)) {
     if (!MEASURES.has(f.unit)) continue;

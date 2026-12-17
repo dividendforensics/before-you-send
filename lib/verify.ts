@@ -2,7 +2,8 @@
 import { generateText, Output } from "ai";
 import { z } from "zod";
 import { aiModel } from "./ai.ts";
-import { figuresInSource, quoteAppears, verifyOffline } from "./claims.ts";
+import { figuresInSource, quoteAppears, unitClash, verifyOffline } from "./claims.ts";
+import { accountFigures, percentPointClash, wordShares } from "./figurecheck.ts";
 import { groundingConfigured, groundingScore, groundingThreshold } from "./grounding.ts";
 import { record } from "./health.ts";
 import type { BedrockCalls, VerifyResult } from "./types.ts";
@@ -13,14 +14,28 @@ const schema = z.object({
   counterQuote: z.string().describe("Exact words from the source that point the other way, if any. Empty if none."),
   fix: z.string().describe("If contradicted: the claim rewritten with the smallest change that makes it match the source. Otherwise empty."),
   explanation: z.string().describe("One or two plain sentences on why."),
+  calculations: z
+    .array(z.object({ expression: z.string().describe("Arithmetic on numbers copied from the source, e.g. (4510/11280)*100"), result: z.string() }))
+    .describe("Every figure or share in the claim that the source does not write out exactly, worked out from source numbers. Empty if none.")
+    .default([]),
 });
 
 // Each claim is judged on its own, against the source only: the judge never sees the rest of the answer.
-const INSTRUCTIONS = `You decide whether a source excerpt supports one claim. Judge only from the excerpt, as a careful general reader would.
-- supported: the excerpt states the same fact, with the same figures, dates, names, quantifiers and direction.
-- contradicted: the excerpt states something incompatible (a different figure, date, person, quantity or direction, or different quoted words).
+const INSTRUCTIONS = `You decide whether a source excerpt supports one claim. Judge only from the excerpt, as a careful, strict fact-checker would.
+- supported: the excerpt states the same fact, with the same figures, units, currency, dates, period, names, quantifiers, scope and direction, or it follows by simple arithmetic from figures in the excerpt.
+- contradicted: the excerpt states something incompatible (a different figure, unit, currency, date or period, person or organisation, quantity, direction or ranking, or different quoted words).
 - not_found: the excerpt does not settle it, or supports only part of it. When unsure, choose not_found.
-- quote: copy the deciding words from the excerpt exactly, character for character. Never paraphrase. Never quote the claim.
+Check these traps one by one before you answer:
+1. Units and currency must match exactly: $ is not €, square metres are not square feet, km are not miles, million is not billion.
+2. "N%" and "N percentage points" are different things. A change from 10% to 12% is 2 percentage points or 20%, never "2%".
+3. Each figure must belong to the same thing, place, group, period and measure in the excerpt. A figure for one segment, product, region or year is not the total or another one; an average is not a single case; a forecast is not a result.
+4. A comparison or superlative ("more than", "the fastest", "the largest", "the only") needs every compared item in the excerpt.
+5. A cause, reason or purpose ("because", "due to", "to cover", "led to") counts only if the excerpt says it. Two facts side by side are not a cause.
+6. Every part of the claim must be supported; one unsupported part makes the whole claim not_found, one wrong part makes it contradicted.
+7. Approximate words: "nearly/almost X" means a little under X; "about/roughly/around X" means close to X; "more than/over X" means above X. "Nearly half" for 42% is wrong; "about a quarter" for 19% is wrong.
+8. Who did what to whom must match: swapped roles, subjects or objects are contradicted. A negation ("not", "no", "never") that the excerpt lacks, or the reverse, is contradicted.
+- calculations: for any figure or share in the claim that is not written exactly in the excerpt (a sum, difference, ratio, percentage, share in words, or a rounded value), write the arithmetic using only numbers from the excerpt, and its result. Use plain numbers, + - * / and brackets only. Code will recompute it.
+- quote: copy the deciding words from the excerpt exactly, character for character. Never paraphrase. Never quote the claim. If the evidence is in separate places, join the exact pieces with " ... ".
 - counterQuote: if any part of the excerpt points the other way, copy it exactly. Otherwise leave it empty.
 - fix: only when contradicted, rewrite the claim with the smallest change that makes it true to the excerpt.
 - context, when given, only says what the claim refers to (for example which company "it" is). It is not evidence.
@@ -57,6 +72,13 @@ export async function reverifyFix(model: NonNullable<ReturnType<typeof aiModel>>
   }
 }
 
+/** Each piece of a quote joined with " ... " must be in the source word for word. */
+function quoteLock(quote: string, source: string): boolean {
+  const parts = quote.split(/\s*(?:\.\.\.|\u2026|\n+)\s*/).map((p) => p.trim()).filter((p) => p.length >= 8);
+  if (!parts.length) return false;
+  return parts.every((p) => quoteAppears(p, source));
+}
+
 export type Allowance = "ok" | "per_ip" | "total";
 
 export async function verifyClaim(claim: string, context: string, excerpt: string, allowance: Allowance): Promise<VerifyResult> {
@@ -85,7 +107,7 @@ export async function verifyClaim(claim: string, context: string, excerpt: strin
       });
       record("ai", true);
       const { score: grounding, failed: groundingFailed } = await groundingPromise;
-      const lock = output.verdict === "not_found" ? null : quoteAppears(output.quote, excerpt);
+      const lock = output.verdict === "not_found" ? null : quoteLock(output.quote, excerpt);
       const counter = output.counterQuote && quoteAppears(output.counterQuote, excerpt) ? output.counterQuote : "";
       let verdict = output.verdict;
       let explanation = output.explanation;
@@ -95,10 +117,22 @@ export async function verifyClaim(claim: string, context: string, excerpt: strin
         verdict = "not_found";
         explanation = "The AI's evidence wasn't found word for word in this source, so its verdict doesn't count. Read the source yourself.";
       }
-      // Figures are checked by code: a claim can't be "supported" if one of its figures isn't in the source.
-      if (verdict === "supported" && figures === false) {
+      // Code checks that the model can't overrule: unit or currency swaps, % vs percentage points.
+      const units = unitClash(claim, excerpt);
+      const pp = percentPointClash(claim, excerpt);
+      if (verdict === "supported" && (units || pp)) {
+        verdict = "contradicted";
+        explanation = `The figure is right but its measure isn't: ${units || pp}.`;
+      }
+      // Figures are checked by code: each figure must be in the source, or follow from arithmetic on source
+      // numbers that code recomputes. Shares in words ("nearly half") must fit that arithmetic too.
+      const account = accountFigures(claim, excerpt, output.calculations ?? []);
+      if (verdict === "supported" && account.wrong) {
+        verdict = "contradicted";
+        explanation = `The source's own numbers don't fit the claim's wording: ${account.wrong}.`;
+      } else if (verdict === "supported" && (figures === false || wordShares(claim).length) && !account.allAccounted) {
         verdict = "not_found";
-        explanation = "The AI matched this claim, but at least one of its figures isn't in the source, so it needs your eyes.";
+        explanation = "The AI matched this claim, but at least one of its figures isn't in the source or worked out from it, so it needs your eyes.";
       }
       // Bedrock grounding check, when set up: a low score blocks "supported".
       if (verdict === "supported" && grounding !== null && grounding < threshold) {
@@ -131,7 +165,7 @@ export async function verifyClaim(claim: string, context: string, excerpt: strin
         explanation,
         checks: {
           quoteLock: lock,
-          figures,
+          figures: figures === false && account.allAccounted ? true : figures,
           grounding,
           groundingThreshold: grounding === null ? null : threshold,
           groundingFailed,
