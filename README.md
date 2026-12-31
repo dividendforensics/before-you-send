@@ -3,7 +3,8 @@
 This snapshot is for offline evaluation of the deterministic checks. The server
 cannot instantiate an AI model or a Bedrock guardrail. Model and guardrail
 environment variables do not enable them. Remote evaluation via BYS_URL is
-refused. Use synthetic data and run npm test with dependencies already installed.
+refused. The HTTP smoke helper exits with status 64 before any request, even
+for local URLs. Use synthetic data and run npm test with dependencies already installed.
 A missing AI score means that check was not run. It is not evidence of safety.
 
 The project description below documents the competition version. Its deployment

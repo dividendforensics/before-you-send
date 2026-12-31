@@ -34,3 +34,13 @@ test("Remote evaluation requests stop before a network connection",()=>{
   assert.equal(r.status,1);
   assert.match(r.stderr,/Remote evaluation is disabled in this review branch/);
 });
+
+test("The HTTP smoke helper is an offline refusal with no executable network code",async()=>{
+  const { readFileSync } = await import("node:fs");
+  const body=readFileSync(new URL("../eval/smoke.sh",import.meta.url),"utf8");
+  const commands=body.split(/\r?\n/).map(line=>line.trim()).filter(line=>line && !line.startsWith("#"));
+  assert.deepEqual(commands,[
+    "printf '%s\\n' 'HTTP smoke checks are disabled in this review branch. Run npm test locally.' >&2",
+    "exit 64"
+  ]);
+});
