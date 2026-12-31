@@ -1,6 +1,6 @@
 // Reproducible benchmark for the checker.
 //   node --experimental-strip-types eval/run.ts                 -> built-in rules (offline)
-//   BYS_URL=https://your-app.example node --experimental-strip-types eval/run.ts   -> the deployed app
+// This review build accepts local fixtures only.
 //
 // Against the deployed app every answer is put in one of four groups and scored separately, so a
 // rules-only answer can never count toward the AI score:
@@ -28,7 +28,8 @@ interface Row { key: string; gold: Gold; got: Gold; group: Group; text: string; 
 const file = process.env.BYS_CASES ?? "cases.json";
 const raw = readFileSync(new URL(`./${file}`, import.meta.url), "utf8");
 const data = JSON.parse(raw) as { cases: Case[] };
-const url = process.env.BYS_URL?.replace(/\/$/, "");
+if (process.env.BYS_URL?.trim()) throw new Error("Remote evaluation is disabled in this review branch");
+const url: string | undefined = undefined;
 const strict = process.env.BYS_STRICT === "1";
 
 const outDir = new URL("./out/", import.meta.url);
